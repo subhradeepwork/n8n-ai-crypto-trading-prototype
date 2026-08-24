@@ -1,0 +1,13 @@
+{
+  "project": "n8n-ai-crypto-trading-prototype",
+  "workflows": [
+    {
+      "name": "ETHCAD AI Paper Trader - Showcase",
+      "file": "exports/ethcad-ai-paper-trader-showcase.json",
+      "status": "showcase-importable",
+      "safe_default_mode": "DEMO",
+      "live_orders": false,
+      "purpose": "Market data -> features -> analyst -> decision -> paper state -> logging/reporting"
+    }
+  ]
+}

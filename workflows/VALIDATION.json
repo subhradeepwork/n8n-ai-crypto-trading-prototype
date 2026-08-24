@@ -1,0 +1,15 @@
+{
+  "json_valid": true,
+  "workflow_name": "ETHCAD AI Paper Trader - Showcase",
+  "node_count": 26,
+  "connected_source_count": 19,
+  "duplicate_node_names": false,
+  "all_connection_targets_exist": true,
+  "workflow_active_on_import": false,
+  "default_external_calls": {
+    "ndax": false,
+    "openai": false,
+    "google_sheets": false,
+    "telegram": false
+  }
+}

@@ -1,0 +1,4 @@
+timestamp,symbol,price,rsi14,sma5,sma20,position,action,confidence,cashCAD,positionETH,entryPrice,strategy,reason
+2026-08-24T14:00:00-04:00,ETHCAD,4221.40,41.8,4235.20,4268.75,FLAT,HOLD,0.61,10000.00,0,,ai-assisted,Synthetic showcase row: no high-quality entry signal.
+2026-08-24T14:15:00-04:00,ETHCAD,4198.25,33.1,4221.95,4259.10,FLAT,BUY,0.74,7500.00,0.595486,4198.25,ai-assisted,Synthetic showcase row: oversold momentum plus improving candle structure.
+2026-08-24T15:00:00-04:00,ETHCAD,4240.60,49.7,4219.80,4248.35,LONG,HOLD,0.67,7500.00,0.595486,4198.25,ai-assisted,Synthetic showcase row: position retained while confirmation develops.

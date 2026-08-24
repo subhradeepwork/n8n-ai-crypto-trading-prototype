@@ -1,0 +1,1006 @@
+{
+  "name": "ETHCAD AI Paper Trader - Showcase",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## ETH/CAD AI Paper Trader — Showcase\n\n**Safe default:** Manual runs use synthetic candles, local deterministic analysis, paper trading, and no external credentials.\n\nTo use real integrations, edit **Project Config**:\n- `marketMode: \"NDAX\"`\n- `useAI: true`\n- `enableGoogleSheets: true`\n- `enableTelegram: true`\n\nThen configure the corresponding nodes/credentials.\n\n**No live orders are placed anywhere in this workflow.**",
+        "height": 340,
+        "width": 520,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1080,
+        -620
+      ],
+      "id": "7bd3fe6e-37a0-47d3-84ac-7b68ea41886c",
+      "name": "README - Start Here"
+    },
+    {
+      "parameters": {
+        "content": "## Real-data path\n\nNDAX's current REST documentation exposes historical bars under:\n\n`/api/v1/historical-bars/:security_id`\n\nThis showcase leaves `securityId` and `periodicity` configurable because those values should match your NDAX environment/account.\n\nIf NDAX authentication requirements differ for your account, configure them in the HTTP Request node before enabling this path.",
+        "height": 300,
+        "width": 460,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        -650
+      ],
+      "id": "f92103a8-6726-4c57-ac5e-1be9a04ccdd4",
+      "name": "README - NDAX"
+    },
+    {
+      "parameters": {
+        "content": "## AI path\n\nWhen `useAI = true`, the workflow calls the OpenAI **Responses API** via HTTP.\n\nCreate an **HTTP Header Auth** credential:\n- Header name: `Authorization`\n- Value: `Bearer YOUR_OPENAI_API_KEY`\n\nAttach it to **OpenAI Candlestick Analyst**.\n\nThe default showcase model is `gpt-5.6-luna`; change it in Project Config if desired.",
+        "height": 300,
+        "width": 470,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1050,
+        -650
+      ],
+      "id": "ac76e465-82dc-48aa-b843-b500a9c4c6e1",
+      "name": "README - OpenAI"
+    },
+    {
+      "parameters": {
+        "content": "## Optional outputs\n\nGoogle Sheets and Telegram are OFF by default.\n\nFor Sheets:\n1. Create a `trade_log` sheet with headers matching the mapped fields.\n2. Add Google Sheets OAuth credentials.\n3. Replace the placeholder spreadsheet ID.\n4. Set `enableGoogleSheets = true`.\n\nFor Telegram:\n1. Add Telegram credentials.\n2. Replace the chat ID.\n3. Set `enableTelegram = true`.\n\nThe Telegram node disables n8n attribution.",
+        "height": 330,
+        "width": 470,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3030,
+        -610
+      ],
+      "id": "85c96d40-acd2-4b6b-96df-2c6b60462cc9",
+      "name": "README - Outputs"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1040,
+        20
+      ],
+      "id": "a6912127-fef7-4a83-a85e-e2c6dbee900e",
+      "name": "Manual Showcase Trigger"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1040,
+        180
+      ],
+      "id": "f9e12365-07a8-4e34-a0e9-0085c5c12803",
+      "name": "15m Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    config: {\n      projectName: \"ETHCAD AI Paper Trader - Showcase\",\n\n      // Safe import defaults:\n      marketMode: \"DEMO\",          // DEMO | NDAX\n      useAI: false,                // false = deterministic local analyst\n      enableGoogleSheets: false,\n      enableTelegram: false,\n\n      symbol: \"ETHCAD\",\n      timeframe: \"15m\",\n\n      paperStartingCashCAD: 10000,\n      maxAllocationPct: 25,\n      minConfidenceBuy: 0.68,\n      minConfidenceSell: 0.62,\n      stopLossPct: 3.0,\n      takeProfitPct: 6.0,\n\n      // Showcase default based on NDAX's published flat trading fee.\n      // Verify the current fee for your own account before evaluation/live use.\n      feePct: 0.20,\n\n      openAIModel: \"gpt-5.6-luna\",\n\n      ndax: {\n        baseUrl: \"https://apiwl.ndax.io\",\n        securityId: \"REPLACE_WITH_NDAX_SECURITY_ID\",\n        periodicity: \"REPLACE_WITH_NDAX_PERIODICITY\",\n        lookbackHours: 24\n      }\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -800,
+        80
+      ],
+      "id": "0bf65b83-172d-482a-b520-cf8910c2a347",
+      "name": "Project Config"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "69c5676a-ad9f-4767-9000-2b22839c9746",
+              "leftValue": "={{ $json.config.marketMode }}",
+              "rightValue": "NDAX",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -560,
+        80
+      ],
+      "id": "d626b1d4-7697-46d1-8296-0efbead6f529",
+      "name": "Use NDAX Market Data?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const config = $json.config;\nconst candles = [];\nconst now = Date.now();\nconst intervalMs = 15 * 60 * 1000;\n\n// Deterministic synthetic OHLC series: reproducible and safe for demos.\nlet previousClose = 3390;\n\nfor (let i = 0; i < 80; i++) {\n  const trend = i * 0.52;\n  const wave = Math.sin(i / 5.1) * 24 + Math.sin(i / 2.7) * 8;\n  const close = 3380 + trend + wave;\n  const open = previousClose;\n  const high = Math.max(open, close) + 7 + Math.abs(Math.sin(i * 1.31)) * 8;\n  const low = Math.min(open, close) - 7 - Math.abs(Math.cos(i * 1.17)) * 8;\n  const volume = 18 + Math.abs(Math.sin(i / 3)) * 12 + (i % 9);\n\n  candles.push({\n    timestamp: now - (79 - i) * intervalMs,\n    open: Number(open.toFixed(2)),\n    high: Number(high.toFixed(2)),\n    low: Number(low.toFixed(2)),\n    close: Number(close.toFixed(2)),\n    volume: Number(volume.toFixed(4))\n  });\n\n  previousClose = close;\n}\n\nreturn [{\n  json: {\n    source: \"DEMO_SYNTHETIC\",\n    config,\n    candles\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -280,
+        250
+      ],
+      "id": "1f01191f-9032-4305-aada-b8481c9b1b7b",
+      "name": "Generate Demo ETHCAD Candles"
+    },
+    {
+      "parameters": {
+        "jsCode": "const config = $json.config;\nconst ndax = config.ndax;\n\nif (!ndax.securityId || ndax.securityId.startsWith(\"REPLACE_\")) {\n  throw new Error(\"Set config.ndax.securityId in Project Config before using NDAX mode.\");\n}\n\nif (!ndax.periodicity || ndax.periodicity.startsWith(\"REPLACE_\")) {\n  throw new Error(\"Set config.ndax.periodicity in Project Config before using NDAX mode.\");\n}\n\nconst endTime = Date.now();\nconst startTime = endTime - (Number(ndax.lookbackHours || 24) * 60 * 60 * 1000);\n\nreturn [{\n  json: {\n    config,\n    ndaxUrl: `${ndax.baseUrl}/api/v1/historical-bars/${ndax.securityId}`,\n    startTime,\n    endTime,\n    periodicity: ndax.periodicity\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -300,
+        -90
+      ],
+      "id": "e676c470-1b94-43f8-b4c3-e0fcb6001b0c",
+      "name": "Prepare NDAX Historical Bars Request"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.ndaxUrl }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "startTime",
+              "value": "={{ $json.startTime }}"
+            },
+            {
+              "name": "endTime",
+              "value": "={{ $json.endTime }}"
+            },
+            {
+              "name": "periodicity",
+              "value": "={{ $json.periodicity }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Deltix-Nonce",
+              "value": "={{ Date.now() }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        -90
+      ],
+      "id": "2ea2bca3-96d7-41d3-b907-4d0ee9622b4e",
+      "name": "NDAX Historical Bars"
+    },
+    {
+      "parameters": {
+        "jsCode": "const requestContext = $(\"Prepare NDAX Historical Bars Request\").first().json;\nconst config = requestContext.config;\n\nconst inputItems = $input.all().map(item => item.json);\nconst raw = inputItems.length === 1 ? inputItems[0] : inputItems;\n\nfunction findArray(value) {\n  if (Array.isArray(value)) return value;\n  if (!value || typeof value !== \"object\") return null;\n\n  for (const key of [\"data\", \"result\", \"bars\", \"items\", \"historicalBars\"]) {\n    if (Array.isArray(value[key])) return value[key];\n  }\n\n  for (const value2 of Object.values(value)) {\n    if (Array.isArray(value2) && value2.length && typeof value2[0] === \"object\") {\n      return value2;\n    }\n  }\n  return null;\n}\n\nconst rows = findArray(raw);\n\nif (!rows || rows.length < 20) {\n  throw new Error(\n    \"NDAX response did not contain at least 20 recognizable historical bars. \" +\n    \"Inspect the HTTP node output and update Normalize NDAX Bars if your account/API returns a different response envelope.\"\n  );\n}\n\nfunction firstNumber(obj, keys) {\n  for (const key of keys) {\n    const value = obj?.[key];\n    if (value !== null && value !== undefined && value !== \"\" && Number.isFinite(Number(value))) {\n      return Number(value);\n    }\n  }\n  return null;\n}\n\nfunction firstValue(obj, keys) {\n  for (const key of keys) {\n    const value = obj?.[key];\n    if (value !== null && value !== undefined && value !== \"\") return value;\n  }\n  return null;\n}\n\nconst candles = rows.map((bar, index) => {\n  const open = firstNumber(bar, [\"open\", \"openPrice\", \"Open\", \"o\"]);\n  const high = firstNumber(bar, [\"high\", \"highPrice\", \"High\", \"h\"]);\n  const low = firstNumber(bar, [\"low\", \"lowPrice\", \"Low\", \"l\"]);\n  const close = firstNumber(bar, [\"close\", \"closePrice\", \"Close\", \"c\"]);\n  const volume = firstNumber(bar, [\"volume\", \"Volume\", \"v\", \"baseVolume\"]) ?? 0;\n  const timestampRaw = firstValue(bar, [\"timestamp\", \"time\", \"startTime\", \"dateTime\", \"datetime\", \"t\"]);\n\n  let timestamp = Number(timestampRaw);\n  if (!Number.isFinite(timestamp)) {\n    const parsed = Date.parse(timestampRaw);\n    timestamp = Number.isFinite(parsed) ? parsed : index;\n  }\n\n  return { timestamp, open, high, low, close, volume };\n}).filter(c =>\n  [c.open, c.high, c.low, c.close].every(Number.isFinite)\n).sort((a, b) => a.timestamp - b.timestamp);\n\nif (candles.length < 20) {\n  throw new Error(\"Too many NDAX bars had null/unrecognized OHLC fields after normalization.\");\n}\n\nreturn [{\n  json: {\n    source: \"NDAX\",\n    config,\n    candles\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        -90
+      ],
+      "id": "b9e54639-89cf-4ab1-af95-396e4e411efd",
+      "name": "Normalize NDAX Bars"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst config = input.config;\nconst candles = [...input.candles].sort((a, b) => a.timestamp - b.timestamp);\n\nif (candles.length < 30) {\n  throw new Error(\"At least 30 candles are required to build the showcase feature set.\");\n}\n\nconst closes = candles.map(c => Number(c.close));\nconst highs = candles.map(c => Number(c.high));\nconst lows = candles.map(c => Number(c.low));\n\nconst round = (v, d = 6) => Number.isFinite(v) ? Number(v.toFixed(d)) : null;\n\nfunction sma(values, period) {\n  if (values.length < period) return null;\n  const slice = values.slice(-period);\n  return slice.reduce((a, b) => a + b, 0) / period;\n}\n\nfunction emaSeries(values, period) {\n  if (!values.length) return [];\n  const k = 2 / (period + 1);\n  const out = [values[0]];\n  for (let i = 1; i < values.length; i++) {\n    out.push(values[i] * k + out[i - 1] * (1 - k));\n  }\n  return out;\n}\n\nfunction pctChange(ago) {\n  if (closes.length <= ago) return null;\n  const from = closes[closes.length - 1 - ago];\n  const to = closes.at(-1);\n  return ((to - from) / from) * 100;\n}\n\nfunction rsi(values, period = 14) {\n  if (values.length <= period) return null;\n  const recent = values.slice(-(period + 1));\n  let gains = 0;\n  let losses = 0;\n  for (let i = 1; i < recent.length; i++) {\n    const delta = recent[i] - recent[i - 1];\n    if (delta > 0) gains += delta;\n    if (delta < 0) losses += Math.abs(delta);\n  }\n  const avgGain = gains / period;\n  const avgLoss = losses / period;\n  if (avgLoss === 0) return 100;\n  const rs = avgGain / avgLoss;\n  return 100 - 100 / (1 + rs);\n}\n\nfunction atr(candles, period = 14) {\n  if (candles.length <= period) return null;\n  const trs = [];\n  for (let i = 1; i < candles.length; i++) {\n    const c = candles[i];\n    const prev = candles[i - 1];\n    const tr = Math.max(\n      c.high - c.low,\n      Math.abs(c.high - prev.close),\n      Math.abs(c.low - prev.close)\n    );\n    trs.push(tr);\n  }\n  const recent = trs.slice(-period);\n  return recent.reduce((a, b) => a + b, 0) / recent.length;\n}\n\nconst ema12 = emaSeries(closes, 12);\nconst ema26 = emaSeries(closes, 26);\nconst macd = ema12.at(-1) - ema26.at(-1);\n\nconst last = candles.at(-1);\nconst prev = candles.at(-2);\n\nconst globalData = $getWorkflowStaticData(\"global\");\n\nif (!globalData.paperState) {\n  globalData.paperState = {\n    cashCAD: Number(config.paperStartingCashCAD),\n    positionETH: 0,\n    entryPrice: null,\n    lastPrice: null,\n    realizedPnlCAD: 0,\n    totalFeesCAD: 0,\n    tradeCount: 0\n  };\n}\n\nconst paperState = {\n  cashCAD: Number(globalData.paperState.cashCAD ?? config.paperStartingCashCAD),\n  positionETH: Number(globalData.paperState.positionETH ?? 0),\n  entryPrice: globalData.paperState.entryPrice ?? null,\n  lastPrice: globalData.paperState.lastPrice ?? null,\n  realizedPnlCAD: Number(globalData.paperState.realizedPnlCAD ?? 0),\n  totalFeesCAD: Number(globalData.paperState.totalFeesCAD ?? 0),\n  tradeCount: Number(globalData.paperState.tradeCount ?? 0)\n};\n\nconst candleBody = Math.abs(last.close - last.open);\nconst candleRange = Math.max(last.high - last.low, 0.000001);\nconst upperWick = last.high - Math.max(last.open, last.close);\nconst lowerWick = Math.min(last.open, last.close) - last.low;\n\nconst features = {\n  symbol: config.symbol,\n  timeframe: config.timeframe,\n  source: input.source,\n\n  lastClose: round(closes.at(-1), 2),\n  prevClose: round(closes.at(-2), 2),\n  changePct_1: round(pctChange(1), 3),\n  changePct_5: round(pctChange(5), 3),\n  changePct_10: round(pctChange(10), 3),\n\n  sma5: round(sma(closes, 5), 2),\n  sma20: round(sma(closes, 20), 2),\n  ema12: round(ema12.at(-1), 2),\n  ema26: round(ema26.at(-1), 2),\n  macd: round(macd, 3),\n  rsi14: round(rsi(closes, 14), 2),\n  atr14: round(atr(candles, 14), 2),\n\n  lastCandle: {\n    timestamp: last.timestamp,\n    open: round(last.open, 2),\n    high: round(last.high, 2),\n    low: round(last.low, 2),\n    close: round(last.close, 2),\n    volume: round(last.volume, 4),\n    bullish: last.close > last.open,\n    bodyToRange: round(candleBody / candleRange, 3),\n    upperWickToRange: round(upperWick / candleRange, 3),\n    lowerWickToRange: round(lowerWick / candleRange, 3)\n  },\n\n  previousCandle: {\n    open: round(prev.open, 2),\n    high: round(prev.high, 2),\n    low: round(prev.low, 2),\n    close: round(prev.close, 2)\n  },\n\n  positionLabel: paperState.positionETH > 0 ? \"LONG\" : \"FLAT\",\n  paperState\n};\n\nreturn [{\n  json: {\n    source: input.source,\n    config,\n    candles,\n    features\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        90
+      ],
+      "id": "efa8c72b-6c68-4333-a42d-e628c639494d",
+      "name": "Build Quant Features"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0379c33c-d08f-4d73-9aeb-3167ff97c970",
+              "leftValue": "={{ $json.config.useAI ? 'true' : 'false' }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        820,
+        90
+      ],
+      "id": "988039d5-d271-44ff-b5ae-0c31e25597d3",
+      "name": "Use OpenAI Analyst?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $input.first().json;\nconst f = ctx.features;\nconst c = f.lastCandle;\n\nlet score = 0;\nconst evidence = [];\n\nif (f.sma5 > f.sma20) {\n  score += 1;\n  evidence.push(\"SMA5 is above SMA20.\");\n} else {\n  score -= 1;\n  evidence.push(\"SMA5 is below SMA20.\");\n}\n\nif (f.macd > 0) {\n  score += 0.7;\n  evidence.push(\"MACD is positive.\");\n} else {\n  score -= 0.7;\n  evidence.push(\"MACD is negative.\");\n}\n\nif (f.rsi14 < 35) {\n  score += 0.8;\n  evidence.push(\"RSI is near an oversold zone.\");\n} else if (f.rsi14 > 65) {\n  score -= 0.8;\n  evidence.push(\"RSI is near an overbought zone.\");\n}\n\nif (c.bullish && c.lowerWickToRange > 0.30) {\n  score += 0.7;\n  evidence.push(\"Latest candle shows lower-wick rejection with a bullish close.\");\n}\n\nif (!c.bullish && c.upperWickToRange > 0.30) {\n  score -= 0.7;\n  evidence.push(\"Latest candle shows upper-wick rejection with a bearish close.\");\n}\n\nif (f.changePct_5 > 0) score += 0.4;\nif (f.changePct_5 < 0) score -= 0.4;\n\nlet bias = \"NEUTRAL\";\nif (score >= 1.25) bias = \"BULLISH\";\nif (score <= -1.25) bias = \"BEARISH\";\n\nconst confidence = Math.min(0.88, 0.50 + Math.abs(score) * 0.09);\n\nreturn [{\n  json: {\n    ...ctx,\n    analyst: {\n      kind: \"LOCAL_DEMO_HEURISTIC\",\n      bias,\n      confidence: Number(confidence.toFixed(2)),\n      pattern: c.bodyToRange < 0.2 ? \"small-body / indecision\" : (c.bullish ? \"bullish candle\" : \"bearish candle\"),\n      summary: `Deterministic showcase analyst produced a ${bias} bias from quant and candle structure.`,\n      evidence,\n      invalidation: \"This is a deterministic demo fallback, not an LLM opinion.\"\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        270
+      ],
+      "id": "5010367f-61cb-485a-8b29-12f155458348",
+      "name": "Local Candlestick Analyst (Demo)"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $input.first().json;\nconst recentCandles = ctx.candles.slice(-20).map(c => ({\n  t: c.timestamp,\n  o: c.open,\n  h: c.high,\n  l: c.low,\n  c: c.close,\n  v: c.volume\n}));\n\nconst prompt = `\nYou are the candlestick specialist in an ETH/CAD paper-trading research system.\n\nAnalyze the supplied deterministic indicators and the most recent 20 candles.\nDo NOT invent indicator values. Do NOT claim certainty or guaranteed profit.\n\nReturn ONLY valid JSON with exactly this shape:\n{\n  \"bias\": \"BULLISH\" | \"BEARISH\" | \"NEUTRAL\",\n  \"confidence\": number between 0 and 1,\n  \"pattern\": \"short description\",\n  \"summary\": \"1-2 sentence explanation\",\n  \"evidence\": [\"fact 1\", \"fact 2\", \"fact 3\"],\n  \"invalidation\": \"what would invalidate the bias\"\n}\n\nFocus on:\n- candle body/wick structure\n- short-term trend\n- support/resistance behavior visible in the supplied candles\n- continuation vs reversal\n- RSI/SMA/MACD context\n- uncertainty\n\nFEATURES:\n${JSON.stringify(ctx.features, null, 2)}\n\nRECENT CANDLES:\n${JSON.stringify(recentCandles, null, 2)}\n`.trim();\n\nreturn [{\n  json: {\n    ...ctx,\n    openaiPrompt: prompt,\n    openaiRequestBody: {\n      model: ctx.config.openAIModel,\n      input: prompt,\n      max_output_tokens: 650,\n      store: false\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1090,
+        -100
+      ],
+      "id": "c3a112fc-6c3c-47c6-9c24-e445d2d557ac",
+      "name": "Build OpenAI Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.openaiRequestBody }}",
+        "options": {
+          "timeout": 45000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1370,
+        -100
+      ],
+      "id": "47253aa7-a858-45e8-8ebd-2095544592be",
+      "name": "OpenAI Candlestick Analyst"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst ctx = $(\"Build OpenAI Request\").first().json;\n\nfunction extractText(response) {\n  if (typeof response.output_text === \"string\") return response.output_text;\n\n  if (Array.isArray(response.output)) {\n    for (const item of response.output) {\n      if (!Array.isArray(item.content)) continue;\n      for (const part of item.content) {\n        if (typeof part.text === \"string\") return part.text;\n        if (typeof part.output_text === \"string\") return part.output_text;\n      }\n    }\n  }\n\n  return \"\";\n}\n\nlet text = extractText(raw).trim();\ntext = text.replace(/^```(?:json)?\\s*/i, \"\").replace(/\\s*```$/i, \"\");\n\nlet parsed;\ntry {\n  parsed = JSON.parse(text);\n} catch (error) {\n  parsed = {\n    bias: \"NEUTRAL\",\n    confidence: 0.25,\n    pattern: \"unparsed-model-output\",\n    summary: \"The model response could not be parsed as strict JSON, so the workflow fell back to NEUTRAL.\",\n    evidence: [text.slice(0, 300)],\n    invalidation: \"Fix the prompt/model response format and rerun.\"\n  };\n}\n\nconst allowedBiases = new Set([\"BULLISH\", \"BEARISH\", \"NEUTRAL\"]);\nconst bias = allowedBiases.has(String(parsed.bias).toUpperCase())\n  ? String(parsed.bias).toUpperCase()\n  : \"NEUTRAL\";\n\nconst confidenceRaw = Number(parsed.confidence);\nconst confidence = Number.isFinite(confidenceRaw)\n  ? Math.max(0, Math.min(1, confidenceRaw))\n  : 0.25;\n\nreturn [{\n  json: {\n    ...ctx,\n    analyst: {\n      kind: \"OPENAI_RESPONSES_API\",\n      bias,\n      confidence: Number(confidence.toFixed(2)),\n      pattern: String(parsed.pattern ?? \"unspecified\"),\n      summary: String(parsed.summary ?? \"\"),\n      evidence: Array.isArray(parsed.evidence) ? parsed.evidence.slice(0, 6).map(String) : [],\n      invalidation: String(parsed.invalidation ?? \"\")\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1650,
+        -100
+      ],
+      "id": "525e3cb5-f879-4c2d-ac03-faeb192bd788",
+      "name": "Parse OpenAI Analysis"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $input.first().json;\nconst { config, features: f, analyst: a } = ctx;\n\nconst price = Number(f.lastClose);\nconst state = f.paperState;\nconst positionETH = Number(state.positionETH || 0);\nconst cashCAD = Number(state.cashCAD || 0);\nconst entryPrice = state.entryPrice === null ? null : Number(state.entryPrice);\n\nlet action = \"HOLD\";\nlet reason = \"No rule produced a sufficiently strong action.\";\nlet allocationCAD = 0;\nlet qtyETH = 0;\nlet trigger = \"SIGNAL\";\n\nconst confidence = Number(a.confidence || 0);\n\nconst pnlPct = positionETH > 0 && entryPrice\n  ? ((price - entryPrice) / entryPrice) * 100\n  : null;\n\n// Hard risk exits take precedence over analyst opinion.\nif (positionETH > 0 && pnlPct !== null && pnlPct <= -Number(config.stopLossPct)) {\n  action = \"SELL\";\n  qtyETH = positionETH;\n  trigger = \"STOP_LOSS\";\n  reason = `Stop-loss guard triggered at ${pnlPct.toFixed(2)}% from entry.`;\n} else if (positionETH > 0 && pnlPct !== null && pnlPct >= Number(config.takeProfitPct)) {\n  action = \"SELL\";\n  qtyETH = positionETH;\n  trigger = \"TAKE_PROFIT\";\n  reason = `Take-profit guard triggered at ${pnlPct.toFixed(2)}% from entry.`;\n} else if (positionETH === 0) {\n  const trendSupport =\n    (f.sma5 >= f.sma20) ||\n    (f.changePct_5 > 0 && f.macd > 0);\n\n  const momentumNotOverheated = f.rsi14 < 68;\n\n  if (\n    a.bias === \"BULLISH\" &&\n    confidence >= Number(config.minConfidenceBuy) &&\n    trendSupport &&\n    momentumNotOverheated &&\n    cashCAD > 25\n  ) {\n    action = \"BUY\";\n    allocationCAD = cashCAD * (Number(config.maxAllocationPct) / 100);\n    reason = `Bullish analyst signal (${(confidence * 100).toFixed(0)}%) passed trend, RSI, and allocation guards.`;\n  } else {\n    reason = \"Portfolio is FLAT, but the entry signal did not pass all confidence/trend/risk gates.\";\n  }\n} else {\n  if (\n    a.bias === \"BEARISH\" &&\n    confidence >= Number(config.minConfidenceSell)\n  ) {\n    action = \"SELL\";\n    qtyETH = positionETH;\n    reason = `Bearish analyst signal (${(confidence * 100).toFixed(0)}%) passed the sell-confidence gate.`;\n  } else {\n    reason = \"Portfolio is LONG and no exit, stop-loss, or take-profit condition was strong enough.\";\n  }\n}\n\nreturn [{\n  json: {\n    ...ctx,\n    decision: {\n      symbol: config.symbol,\n      action,\n      trigger,\n      confidence: Number(confidence.toFixed(2)),\n      currentPriceCAD: price,\n      allocationCAD: Number(allocationCAD.toFixed(2)),\n      qtyETH: Number(qtyETH.toFixed(8)),\n      reason,\n      spotOnly: true,\n      shortingAllowed: false,\n      preTradePosition: positionETH > 0 ? \"LONG\" : \"FLAT\",\n      unrealizedPnlPct: pnlPct === null ? null : Number(pnlPct.toFixed(3))\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1930,
+        90
+      ],
+      "id": "4c479163-e5f6-42dc-ac68-fac66257c8f4",
+      "name": "Risk-Aware Decision Engine"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $input.first().json;\nconst { config, decision } = ctx;\n\nconst price = Number(decision.currentPriceCAD);\nconst feeRate = Number(config.feePct) / 100;\n\nconst globalData = $getWorkflowStaticData(\"global\");\n\nif (!globalData.paperState) {\n  globalData.paperState = {\n    cashCAD: Number(config.paperStartingCashCAD),\n    positionETH: 0,\n    entryPrice: null,\n    lastPrice: null,\n    realizedPnlCAD: 0,\n    totalFeesCAD: 0,\n    tradeCount: 0\n  };\n}\n\nconst state = globalData.paperState;\nconst preState = JSON.parse(JSON.stringify(state));\n\nlet trade = {\n  executed: false,\n  side: null,\n  priceCAD: price,\n  qtyETH: 0,\n  grossCAD: 0,\n  feeCAD: 0,\n  realizedPnlCAD: 0\n};\n\nif (decision.action === \"BUY\") {\n  const allocation = Math.min(\n    Number(decision.allocationCAD || 0),\n    Number(state.cashCAD || 0)\n  );\n\n  if (allocation > 0) {\n    const feeCAD = allocation * feeRate;\n    const netForAsset = allocation - feeCAD;\n    const qty = netForAsset / price;\n\n    const oldQty = Number(state.positionETH || 0);\n    const oldEntry = Number(state.entryPrice || price);\n    const newQty = oldQty + qty;\n\n    state.cashCAD = Number(state.cashCAD) - allocation;\n    state.positionETH = newQty;\n    state.entryPrice = newQty > 0\n      ? ((oldQty * oldEntry) + (qty * price)) / newQty\n      : null;\n    state.totalFeesCAD = Number(state.totalFeesCAD || 0) + feeCAD;\n    state.tradeCount = Number(state.tradeCount || 0) + 1;\n\n    trade = {\n      executed: true,\n      side: \"BUY\",\n      priceCAD: price,\n      qtyETH: qty,\n      grossCAD: allocation,\n      feeCAD,\n      realizedPnlCAD: 0\n    };\n  }\n}\n\nif (decision.action === \"SELL\") {\n  const availableQty = Number(state.positionETH || 0);\n  const qty = Math.min(\n    Number(decision.qtyETH || availableQty),\n    availableQty\n  );\n\n  if (qty > 0) {\n    const grossCAD = qty * price;\n    const feeCAD = grossCAD * feeRate;\n    const netCAD = grossCAD - feeCAD;\n    const entry = Number(state.entryPrice || price);\n    const realizedPnlCAD = ((price - entry) * qty) - feeCAD;\n\n    state.cashCAD = Number(state.cashCAD) + netCAD;\n    state.positionETH = Math.max(0, availableQty - qty);\n    state.realizedPnlCAD = Number(state.realizedPnlCAD || 0) + realizedPnlCAD;\n    state.totalFeesCAD = Number(state.totalFeesCAD || 0) + feeCAD;\n    state.tradeCount = Number(state.tradeCount || 0) + 1;\n\n    if (state.positionETH < 1e-10) {\n      state.positionETH = 0;\n      state.entryPrice = null;\n    }\n\n    trade = {\n      executed: true,\n      side: \"SELL\",\n      priceCAD: price,\n      qtyETH: qty,\n      grossCAD,\n      feeCAD,\n      realizedPnlCAD\n    };\n  }\n}\n\nstate.lastPrice = price;\n\nconst marketValueCAD = Number(state.positionETH || 0) * price;\nconst equityCAD = Number(state.cashCAD || 0) + marketValueCAD;\n\nconst round = (v, d = 6) => Number.isFinite(Number(v))\n  ? Number(Number(v).toFixed(d))\n  : null;\n\nconst postState = {\n  cashCAD: round(state.cashCAD, 2),\n  positionETH: round(state.positionETH, 8),\n  entryPrice: state.entryPrice === null ? null : round(state.entryPrice, 2),\n  lastPrice: round(state.lastPrice, 2),\n  marketValueCAD: round(marketValueCAD, 2),\n  equityCAD: round(equityCAD, 2),\n  realizedPnlCAD: round(state.realizedPnlCAD, 2),\n  totalFeesCAD: round(state.totalFeesCAD, 2),\n  tradeCount: Number(state.tradeCount || 0)\n};\n\n// Persist rounded state.\nObject.assign(state, postState);\n\nreturn [{\n  json: {\n    ...ctx,\n    paperTrade: {\n      ...trade,\n      qtyETH: round(trade.qtyETH, 8),\n      grossCAD: round(trade.grossCAD, 2),\n      feeCAD: round(trade.feeCAD, 2),\n      realizedPnlCAD: round(trade.realizedPnlCAD, 2)\n    },\n    preState,\n    postState\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2220,
+        90
+      ],
+      "id": "51716a2e-b157-4c9e-8fd1-39094af2ab13",
+      "name": "Apply Paper Trade + Persist State"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $input.first().json;\nconst f = ctx.features;\nconst a = ctx.analyst;\nconst d = ctx.decision;\nconst t = ctx.paperTrade;\nconst s = ctx.postState;\n\nconst timestamp = new Date().toISOString();\n\nconst log = {\n  timestamp,\n  source: ctx.source,\n  symbol: f.symbol,\n  timeframe: f.timeframe,\n  priceCAD: f.lastClose,\n  rsi14: f.rsi14,\n  sma5: f.sma5,\n  sma20: f.sma20,\n  macd: f.macd,\n  atr14: f.atr14,\n  analystType: a.kind,\n  bias: a.bias,\n  confidence: a.confidence,\n  action: d.action,\n  trigger: d.trigger,\n  tradeExecuted: t.executed,\n  tradeQtyETH: t.qtyETH,\n  feeCAD: t.feeCAD,\n  cashCAD: s.cashCAD,\n  positionETH: s.positionETH,\n  entryPrice: s.entryPrice,\n  equityCAD: s.equityCAD,\n  realizedPnlCAD: s.realizedPnlCAD,\n  totalFeesCAD: s.totalFeesCAD,\n  reason: d.reason\n};\n\nconst telegramText = [\n  \"📊 ETH/CAD Paper Trading Prototype\",\n  `🕒 ${timestamp}`,\n  `📡 Source: ${ctx.source} | ${f.timeframe}`,\n  \"\",\n  `💰 Price: C$${Number(f.lastClose).toFixed(2)}`,\n  `RSI14: ${f.rsi14} | SMA5: ${f.sma5} | SMA20: ${f.sma20}`,\n  \"\",\n  `🧠 Analyst: ${a.kind}`,\n  `Bias: ${a.bias} | Confidence: ${(Number(a.confidence) * 100).toFixed(0)}%`,\n  `Pattern: ${a.pattern}`,\n  \"\",\n  `🎯 Decision: ${d.action} (${d.trigger})`,\n  `Reason: ${d.reason}`,\n  \"\",\n  `🧾 Paper execution: ${t.executed ? `${t.side} ${t.qtyETH} ETH` : \"No trade\"}`,\n  `💵 Cash: C$${Number(s.cashCAD).toFixed(2)}`,\n  `Ξ ETH: ${Number(s.positionETH).toFixed(8)}`,\n  `📈 Equity: C$${Number(s.equityCAD).toFixed(2)}`,\n  `Fees to date: C$${Number(s.totalFeesCAD).toFixed(2)}`,\n  \"\",\n  \"Paper trading only — not financial advice.\"\n].join(\"\\n\");\n\nreturn [{\n  json: {\n    ...log,\n    telegramText,\n    fullResult: ctx\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2500,
+        90
+      ],
+      "id": "b5d0db27-36f6-4467-b29f-e77e67c873df",
+      "name": "Prepare Log + Telegram Report"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8a3cbddc-b639-4d7d-bc25-d8ccf15a40c5",
+              "leftValue": "={{ $('Project Config').first().json.config.enableGoogleSheets ? 'true' : 'false' }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2780,
+        -40
+      ],
+      "id": "43e1839a-0abe-46c5-a851-8cd0ff7d71a0",
+      "name": "Log to Google Sheets?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5b22873b-d8b3-4ea4-8c86-9dc297452741",
+              "leftValue": "={{ $('Project Config').first().json.config.enableTelegram ? 'true' : 'false' }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2780,
+        220
+      ],
+      "id": "65328d0d-9099-489d-ba3e-575ddcd6096e",
+      "name": "Send Telegram?"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "trade_log",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={ $json.timestamp }",
+            "source": "={ $json.source }",
+            "symbol": "={ $json.symbol }",
+            "timeframe": "={ $json.timeframe }",
+            "priceCAD": "={ $json.priceCAD }",
+            "rsi14": "={ $json.rsi14 }",
+            "sma5": "={ $json.sma5 }",
+            "sma20": "={ $json.sma20 }",
+            "macd": "={ $json.macd }",
+            "atr14": "={ $json.atr14 }",
+            "analystType": "={ $json.analystType }",
+            "bias": "={ $json.bias }",
+            "confidence": "={ $json.confidence }",
+            "action": "={ $json.action }",
+            "trigger": "={ $json.trigger }",
+            "tradeExecuted": "={ $json.tradeExecuted }",
+            "tradeQtyETH": "={ $json.tradeQtyETH }",
+            "feeCAD": "={ $json.feeCAD }",
+            "cashCAD": "={ $json.cashCAD }",
+            "positionETH": "={ $json.positionETH }",
+            "entryPrice": "={ $json.entryPrice }",
+            "equityCAD": "={ $json.equityCAD }",
+            "realizedPnlCAD": "={ $json.realizedPnlCAD }",
+            "totalFeesCAD": "={ $json.totalFeesCAD }",
+            "reason": "={ $json.reason }"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "symbol",
+              "displayName": "symbol",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "timeframe",
+              "displayName": "timeframe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "priceCAD",
+              "displayName": "priceCAD",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "rsi14",
+              "displayName": "rsi14",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "sma5",
+              "displayName": "sma5",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "sma20",
+              "displayName": "sma20",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "macd",
+              "displayName": "macd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "atr14",
+              "displayName": "atr14",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "analystType",
+              "displayName": "analystType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "bias",
+              "displayName": "bias",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "confidence",
+              "displayName": "confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "trigger",
+              "displayName": "trigger",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tradeExecuted",
+              "displayName": "tradeExecuted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tradeQtyETH",
+              "displayName": "tradeQtyETH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "feeCAD",
+              "displayName": "feeCAD",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "cashCAD",
+              "displayName": "cashCAD",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "positionETH",
+              "displayName": "positionETH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "entryPrice",
+              "displayName": "entryPrice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "equityCAD",
+              "displayName": "equityCAD",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "realizedPnlCAD",
+              "displayName": "realizedPnlCAD",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "totalFeesCAD",
+              "displayName": "totalFeesCAD",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3060,
+        -40
+      ],
+      "id": "caabbbd4-418c-4e7c-8255-816f0491b35c",
+      "name": "Append Trade Log to Google Sheets"
+    },
+    {
+      "parameters": {
+        "chatId": "REPLACE_WITH_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.telegramText }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3060,
+        220
+      ],
+      "id": "a25a5e65-418b-4199-bf82-68aeaedac279",
+      "name": "Send Telegram Report"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3060,
+        80
+      ],
+      "id": "3eda5bc7-d4ff-47df-821f-d0ab63680513",
+      "name": "Showcase Result"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Showcase Trigger": {
+      "main": [
+        [
+          {
+            "node": "Project Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "15m Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Project Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Project Config": {
+      "main": [
+        [
+          {
+            "node": "Use NDAX Market Data?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use NDAX Market Data?": {
+      "main": [
+        [
+          {
+            "node": "Prepare NDAX Historical Bars Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate Demo ETHCAD Candles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare NDAX Historical Bars Request": {
+      "main": [
+        [
+          {
+            "node": "NDAX Historical Bars",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NDAX Historical Bars": {
+      "main": [
+        [
+          {
+            "node": "Normalize NDAX Bars",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize NDAX Bars": {
+      "main": [
+        [
+          {
+            "node": "Build Quant Features",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Demo ETHCAD Candles": {
+      "main": [
+        [
+          {
+            "node": "Build Quant Features",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Quant Features": {
+      "main": [
+        [
+          {
+            "node": "Use OpenAI Analyst?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use OpenAI Analyst?": {
+      "main": [
+        [
+          {
+            "node": "Build OpenAI Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Local Candlestick Analyst (Demo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build OpenAI Request": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Candlestick Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Candlestick Analyst": {
+      "main": [
+        [
+          {
+            "node": "Parse OpenAI Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse OpenAI Analysis": {
+      "main": [
+        [
+          {
+            "node": "Risk-Aware Decision Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Local Candlestick Analyst (Demo)": {
+      "main": [
+        [
+          {
+            "node": "Risk-Aware Decision Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Risk-Aware Decision Engine": {
+      "main": [
+        [
+          {
+            "node": "Apply Paper Trade + Persist State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Paper Trade + Persist State": {
+      "main": [
+        [
+          {
+            "node": "Prepare Log + Telegram Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Log + Telegram Report": {
+      "main": [
+        [
+          {
+            "node": "Log to Google Sheets?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Telegram?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Showcase Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log to Google Sheets?": {
+      "main": [
+        [
+          {
+            "node": "Append Trade Log to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram?": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Toronto"
+  },
+  "versionId": "b4e626be-1fbe-4b70-86d9-629b6234f73c",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
